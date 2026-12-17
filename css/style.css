@@ -1,0 +1,843 @@
+:root {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  padding-bottom: 250px; /* 给底部常驻播放器（含可视化区，约 211px）留出空间 */
+  background: #f7f7f8;
+  color: #222;
+  line-height: 1.7;
+}
+
+.debug,
+.placeholder {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.debug__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.debug__tip {
+  color: #777;
+  font-size: .9rem;
+}
+
+.debug__list {
+  padding-left: 0;
+  list-style: none;
+}
+
+.debug__track {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 4px 0;
+  padding: 6px 12px;
+  border: 1px solid #e4e4e8;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.debug__track:hover {
+  border-color: #2f2f38;
+}
+
+/* ---- 底部常驻播放器 ---- */
+.player {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 50;
+  padding: 8px clamp(12px, 4vw, 32px) 10px;
+  background: rgba(255, 255, 255, .96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid #e4e4e8;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, .06);
+}
+
+.player__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+}
+
+.player__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.player__title {
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.player__artist {
+  color: #777;
+  font-size: .875rem;
+  white-space: nowrap;
+}
+
+.player__hint {
+  flex: 1;
+  color: #b4442e;
+  font-size: .875rem;
+  text-align: right;
+}
+
+.player__retry {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 10px;
+  background: #b4442e;
+  color: #fff;
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+}
+
+.player__visual {
+  height: 64px;
+  margin-top: 2px;
+  overflow: hidden;
+}
+
+.player__visual[hidden] {
+  display: none;
+}
+
+.player__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.player__progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player__time {
+  min-width: 44px;
+  color: #555;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* 所有滑杆的点击区域高度都是 44px */
+.player__range {
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.player__seek {
+  flex: 1;
+  min-width: 0;
+}
+
+.player__volume-range {
+  width: 120px;
+}
+
+.player__range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: #dcdce2;
+}
+
+.player__range::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  appearance: none;
+  -webkit-appearance: none;
+  background: #2f2f38;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+}
+
+.player__range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: #dcdce2;
+}
+
+.player__range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #2f2f38;
+}
+
+.player__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.player__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 所有可点击按钮至少 44×44px */
+.player__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #2f2f38;
+  cursor: pointer;
+}
+
+.player__button:hover {
+  background: #eeeef2;
+}
+
+.player__button svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.player__button--main {
+  width: 48px;
+  height: 48px;
+  background: #2f2f38;
+  color: #fff;
+}
+
+.player__button--main:hover {
+  background: #4a4a58;
+}
+
+.player__button--cta {
+  width: auto;
+  padding: 0 14px;
+  border-radius: 24px;
+  font-size: .85rem;
+  white-space: nowrap;
+}
+
+.player__button.is-active {
+  background: #f6e9e5;
+  color: #b4442e;
+}
+
+.player__volume {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.player__volume-label {
+  color: #777;
+  font-size: .8rem;
+}
+
+@media (max-width: 600px) {
+  body { padding-bottom: 240px; }
+  .player__title { max-width: 44vw; }
+  .player__artist { display: none; }
+  .player__hint { font-size: .78rem; }
+  .player__visual { height: 48px; }
+  .player__volume-range { width: 80px; }
+  .player__volume-label { display: none; }
+}
+
+/* ---- 二维情绪地图（SVG，宽高比固定 4:3） ---- */
+.mood-map {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+}
+
+.mood-map__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e4e4e8;
+  border-radius: 14px;
+  background: #fff;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.mood-map__svg:focus-visible {
+  outline: 2px solid rgba(226, 98, 31, .45);
+  outline-offset: 2px;
+}
+
+.mood-map__tick,
+.mood-map__axis,
+.mood-map__corner,
+.mood-map__cross-text {
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.mood-map__tick { font-size: 10px; fill: #8a8a95; }
+.mood-map__axis { font-size: 11px; fill: #6b6b78; }
+.mood-map__corner { fill: #4a4a58; font-weight: 600; }
+.mood-map__cross-line { stroke: #e2621f; stroke-width: 1; stroke-dasharray: 4 4; opacity: .7; }
+.mood-map__cross-text {
+  font-size: 11px;
+  fill: #a33c18;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.mood-map__dot { cursor: pointer; transition: stroke-width .12s ease; }
+.mood-map__dot:hover { stroke: #2f2f38; stroke-width: 2; }
+.mood-map__user-hit { cursor: grab; }
+.mood-map__user-hit:active { cursor: grabbing; }
+.mood-map__halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: .28;
+  animation: mood-breathe 2.2s ease-in-out infinite;
+}
+
+@keyframes mood-breathe {
+  0%, 100% { transform: scale(.65); opacity: .28; }
+  50% { transform: scale(1.25); opacity: .08; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mood-map__halo { animation: none; }
+}
+
+.mood-map__tooltip {
+  position: absolute;
+  z-index: 3;
+  max-width: 240px;
+  padding: 5px 9px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(34, 34, 40, .94);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+}
+
+.mood-map__tooltip[hidden] { display: none; }
+
+.mood-map__readout {
+  min-height: 26px;
+  margin-top: 8px;
+  padding: 3px 10px;
+  border: 1px solid #e4e4e8;
+  border-radius: 8px;
+  background: #fff;
+  color: #444;
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mood-map.is-error .mood-map__readout { color: #b4442e; }
+
+.mood-map__hint {
+  margin: 6px 0 0;
+  color: #888;
+  font-size: .78rem;
+}
+
+/* ---- 首屏：默认单列；>=1024px 才切成「左情绪地图 / 右推荐面板」两栏 ----
+   默认值不能写 7:3：视口落在 1023–1024 之间（分数像素，常见于 125%/150% 缩放）时
+   两个断点都不命中，会掉回这个基础值，面板被压到 287px。 */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.layout__map,
+.layout__panel {
+  min-width: 0;
+}
+
+.layout__panel {
+  width: 100%;
+  max-width: 380px;
+}
+
+.panel__head { margin-bottom: 12px; }
+.panel__title { margin: 0; font-size: 1.15rem; font-weight: 600; }
+.panel__sub { margin: 2px 0 0; color: #888; font-size: .8rem; }
+
+.panel__picked {
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  border: 1px solid #e4e4e8;
+  border-radius: 8px;
+  background: #fff;
+  color: #555;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-state {
+  padding: 28px 18px;
+  border: 1px dashed #dcdce2;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.panel-state__text {
+  margin: 0;
+  color: #666;
+  font-size: .9rem;
+  line-height: 1.7;
+}
+
+.panel-state--error { border-color: #e8b6aa; background: #fff8f6; }
+.panel-state__title { margin: 0 0 6px; color: #b4442e; font-weight: 600; }
+
+.panel__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rec-card {
+  padding: 14px;
+  border: 1px solid #e4e4e8;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .03);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.rec-card:hover {
+  border-color: #e2621f;
+  box-shadow: 0 4px 18px rgba(226, 98, 31, .12);
+}
+
+/* 正在播放的那张卡：描边常亮 + 按钮变橙，和 hover 区分开（hover 只在鼠标悬停时出现）。 */
+.rec-card.is-playing {
+  border-color: #e2621f;
+  box-shadow: 0 4px 18px rgba(226, 98, 31, .14);
+}
+
+.rec-card.is-playing .rec-card__play {
+  background: #e2621f;
+}
+
+.rec-card__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.rec-card__index {
+  color: #e2621f;
+  font-size: .8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-card__track {
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.rec-card__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 8px 0;
+  font-size: .82rem;
+}
+
+.rec-card__metric-label { color: #888; }
+.rec-card__metric-value { font-variant-numeric: tabular-nums; }
+.rec-card__metric--match .rec-card__metric-value { color: #b4442e; }
+
+.rec-card__reason {
+  margin: 6px 0 10px;
+  color: #4a4a58;
+  font-size: .82rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.rec-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.rec-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f2f2f6;
+  color: #666;
+  font-size: .75rem;
+}
+
+.rec-card__play {
+  min-height: 44px;
+  padding: 6px 16px;
+  border: none;
+  border-radius: 999px;
+  background: #2f2f38;
+  color: #fff;
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+
+.rec-card__play:hover { background: #e2621f; }
+
+.is-error { color: #b4442e; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .layout__panel { max-width: none; }
+}
+
+@media (max-width: 600px) {
+  body {
+    padding-top: 1rem;
+    padding-right: .75rem;
+    padding-left: .75rem;
+  }
+  .panel-state { padding: 18px 12px; }
+  .rec-card { padding: 12px; }
+}
+
+/* ==========================================================================
+   桌面端改造：新增的布局与视觉规则一律只在 >=768px 生效。
+   上面 <=767px 的既有声明（含 max-width:600px / max-width:960px）一行未改；
+   新增 DOM 默认隐藏，手机端读数、点位、卡片、播放器保持原样。
+   ========================================================================== */
+
+.site-header { display: none; }
+.rec-card__match { display: none; }
+.rec-card__play svg { display: none; }
+
+@media (min-width: 768px) {
+  body { padding-bottom: 140px; }
+
+  /* ---- 顶部标题：与 .layout 同宽、左对齐 ---- */
+  .site-header {
+    display: block;
+    max-width: 1280px;
+    margin: 0 auto 14px;
+  }
+  .site-header h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: .01em;
+  }
+  .site-header p {
+    margin: 2px 0 0;
+    color: #6b6b78;
+    font-size: .9rem;
+    line-height: 1.5;
+  }
+
+  /* ---- 播放器：两行 + 频谱作背景，整体压到 128px 以内 ---- */
+  .player {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "meta controls"
+      "progress progress";
+    column-gap: 16px;
+    row-gap: 0;
+    padding: 6px clamp(12px, 4vw, 32px) 8px;
+  }
+  .player__top { grid-area: meta; min-height: 32px; }
+  .player__bottom { grid-area: controls; }
+  .player__progress { grid-area: progress; }
+  .player__top,
+  .player__bottom,
+  .player__progress { position: relative; z-index: 1; }
+
+  .player__visual {
+    position: absolute;
+    inset: 2px 0 auto 0;
+    z-index: 0;
+    height: 48px;
+    margin: 0;
+    opacity: .18;
+    pointer-events: none;
+  }
+  .player__visual[hidden] { display: none; }
+
+  .player__hint { font-size: .78rem; line-height: 1.3; }
+  .player__retry { min-width: 36px; min-height: 30px; padding: 0 10px; }
+  .player__range { height: 30px; }
+  .player__time { min-width: 40px; font-size: .75rem; }
+  .player__button { min-width: 34px; min-height: 34px; }
+  .player__button svg { width: 18px; height: 18px; }
+  .player__button--main { width: 38px; height: 38px; }
+  .player__controls { gap: 4px; }
+  .player__volume-range { width: 88px; }
+  .player__volume-label { display: none; }
+
+  /* ---- 地图：底色 / 点位 / 刻度 / 去重复读数 ---- */
+  .mood-map__quadrants rect { fill-opacity: .12; }
+  .mood-map__dot { stroke: #fff; stroke-width: 1; transition: r .12s ease; }
+  .mood-map__dot:hover { r: 6.5px; stroke: #fff; stroke-width: 1.5; }
+  .mood-map__tick { font-size: 11px; fill: #55555f; }
+  .mood-map__readout { display: none; }
+  .mood-map__hint { display: none; }
+
+  /* ---- 面板紧凑化 ---- */
+  .panel__head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 5px;
+  }
+  .panel__title { font-size: 1.05rem; line-height: 1.3; }
+  .panel__sub { margin: 0; font-size: .76rem; }
+  .panel__picked { margin-bottom: 5px; padding: 4px 9px; font-size: .76rem; }
+  .panel__cards { gap: 6px; }
+
+  /* ---- 卡片瘦身 ---- */
+  .rec-card {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 128px;
+    padding: 10px 14px;
+  }
+  .rec-card__head { align-items: center; padding-right: 44px; }
+  .rec-card__index { flex: none; }
+  .rec-card__track {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .92rem;
+    line-height: 1.35;
+  }
+  .rec-card__match { display: flex; align-items: center; gap: 8px; line-height: 1.2; }
+  .rec-card__bar {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: #ececf1;
+    overflow: hidden;
+  }
+  .rec-card__bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #e2621f, #f5a623);
+  }
+  .rec-card__match-num {
+    color: #b4442e;
+    font-size: .78rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .rec-card__distance {
+    color: #888;
+    font-size: .72rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .rec-card__metrics { display: none; }
+  .rec-card__reason {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
+    font-size: .78rem;
+    line-height: 1.45;
+    cursor: pointer;
+  }
+  .rec-card.is-expanded .rec-card__reason {
+    display: block;
+    overflow: visible;
+  }
+  .rec-card__tags { margin: 0; gap: 4px; line-height: 1.4; }
+  .rec-tag { padding: 1px 7px; font-size: .7rem; }
+  .rec-card__play {
+    position: absolute;
+    top: 9px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .rec-card__play svg { display: block; width: 16px; height: 16px; fill: currentColor; }
+  .rec-card__play-text { display: none; }
+}
+
+/* 961–1023px：单列堆叠（<=960px 已有单列规则，保持不动）
+   上界写 1023.98 是为了兜住分数宽度：高缩放比下视口可能是 1023.3 之类，
+   max-width:1023 不命中、min-width:1024 也不命中，就会掉回基础样式。 */
+@media (min-width: 961px) and (max-width: 1023.98px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .layout__panel { max-width: none; min-width: 0; }
+}
+
+/* ---- >=1024px：1.45fr / 1fr 两栏 + sticky 左栏 ---- */
+@media (min-width: 1024px) {
+  body { padding: 14px 1.25rem 104px; }
+
+  .site-header { margin-bottom: 10px; }
+  .site-header h1 { font-size: 1.75rem; }
+
+  .layout {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 24px;
+    max-width: 1280px;
+    align-items: start;
+  }
+  .layout__map {
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 300px);
+    min-height: 520px;
+  }
+  .layout__panel {
+    width: 100%;
+    min-width: 400px;
+    max-width: 460px;
+    justify-self: end;
+  }
+
+  /* 地图填满 sticky 容器，取消固定 4:3 */
+  .layout__map .mood-map {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .layout__map .mood-map__svg {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* ---- 顶部标题：与 .layout 同宽、左对齐 ---- */
+  .site-header { display: block; max-width: 1280px; margin: 0 auto 10px; }
+  .site-header h1 { font-size: 1.75rem; }
+
+  /* ---- 去重读数：地图内不显示，只保留面板顶部 .panel__picked ---- */
+  .mood-map__readout { display: none; }
+
+  /* ---- 卡片正文与 36px 圆形按钮彻底分离 ---- */
+  .rec-card__play {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    min-height: 0;
+    border-radius: 50%;
+  }
+  .rec-card__head,
+  .rec-card__match,
+  .rec-card__reason,
+  .rec-card__tags { padding-right: 56px; }
+  /* flex item 默认 min-width:auto 会用整行文字撑破 padding，必须归零 */
+  .rec-card__track { min-width: 0; flex: 1 1 auto; }
+  .rec-card__bar { min-width: 0; }
+
+  /* ---- 播放器：频谱与进度条分层，14px 间距，总高 <=110px ----
+     频谱作为第一行的背景层（grid item 而非 absolute），与 meta/controls 同格重叠；
+     它 48px 高 + 14px 下外边距把第一行撑到 62px，进度条在第二行正常流式排列。 */
+  .player {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "meta controls"
+      "progress progress";
+    column-gap: 16px;
+    row-gap: 0;
+    padding: 6px clamp(12px, 4vw, 32px) 8px;
+  }
+  .player__top {
+    grid-area: meta;
+    align-self: start;
+    position: relative;
+    z-index: 1;
+  }
+  .player__bottom {
+    grid-area: controls;
+    align-self: start;
+    position: relative;
+    z-index: 1;
+  }
+  .player__visual {
+    grid-area: 1 / 1 / 2 / -1;
+    position: relative;
+    inset: auto;
+    align-self: start;
+    z-index: 0;
+    height: 48px;
+    margin: 0 0 14px;
+    opacity: .18;
+    pointer-events: none;
+  }
+  .player__visual[hidden] { display: none; }
+  .player__progress {
+    grid-area: progress;
+    position: relative;
+    z-index: 1;
+  }
+}

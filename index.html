@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>情绪声场</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>情绪声场</h1>
+    <p>在一张情绪地图上点一个位置，看看这个心情该听什么</p>
+  </header>
+  <main class="layout">
+    <section id="map-root" class="layout__map" aria-label="情绪地图"></section>
+    <aside id="panel-root" class="layout__panel" aria-live="polite"></aside>
+  </main>
+  <div id="player-root"></div>
+  <script type="module" src="./js/ui.js"></script>
+</body>
+</html>

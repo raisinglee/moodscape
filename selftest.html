@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>情绪声场 · 自检页</title>
+<style>
+  :root {
+    --ink: #23232b;
+    --muted: #6b6b78;
+    --line: #e4e4e8;
+    --accent: #e2621f;
+    --ok: #1f7a4d;
+    --ok-bg: #e8f5ee;
+    --bad: #b4442e;
+    --bad-bg: #fdeee9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 20px 60px;
+    background: #f6f6f9;
+    color: var(--ink);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  }
+  .page { max-width: 880px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  h2 { margin: 30px 0 10px; font-size: 1.05rem; }
+  .sub { margin: 0; color: var(--muted); font-size: .9rem; }
+  .env {
+    margin: 16px 0 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; font-size: .85rem; color: var(--muted);
+  }
+  .env b { color: var(--ink); font-weight: 600; }
+  .summary {
+    margin: 16px 0 0; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: #fff;
+    display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline;
+  }
+  .summary .big { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .summary .big.ok { color: var(--ok); }
+  .summary .big.bad { color: var(--bad); }
+  .summary .note { color: var(--muted); font-size: .85rem; }
+  .banner {
+    margin: 14px 0 0; padding: 12px 16px; border-radius: 10px;
+    border: 1px solid #f0c9bd; background: var(--bad-bg); color: var(--bad); font-size: .9rem;
+  }
+  .list { border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
+  .row { display: grid; grid-template-columns: 34px 1fr 72px; gap: 10px; padding: 11px 14px; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; }
+  .row .no { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row .name { font-weight: 600; }
+  .row .detail { grid-column: 2 / -1; color: var(--muted); font-size: .82rem; margin-top: -2px; }
+  .badge { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: .75rem; text-align: center; }
+  .badge.ok { color: var(--ok); background: var(--ok-bg); }
+  .badge.fail { color: var(--bad); background: var(--bad-bg); }
+  .badge.idle { color: var(--muted); background: #f1f1f5; }
+  table.cases { width: 100%; border-collapse: collapse; border: 1px solid var(--line); background: #fff; border-radius: 12px; overflow: hidden; }
+  table.cases th, table.cases td { padding: 9px 12px; border-top: 1px solid var(--line); text-align: left; font-size: .85rem; vertical-align: top; }
+  table.cases th { background: #fafafc; font-weight: 600; border-top: 0; }
+  table.cases td.num { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+  .mono { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: .82rem; }
+  .foot { margin-top: 34px; color: var(--muted); font-size: .8rem; line-height: 1.7; }
+  .foot code { background: #ececf1; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>情绪声场 · 自检页</h1>
+  <p class="sub">10 条断言，覆盖曲目数据完整性与推荐逻辑；下方另附 8 条回归用例明细和两个算法文件的一致性比对（不计入上面 10 条）。</p>
+
+  <div class="env" id="env">正在检测运行环境…</div>
+  <div class="summary" id="summary"></div>
+  <div id="banner"></div>
+
+  <h2>一、10 条断言</h2>
+  <div class="list" id="assertions"></div>
+
+  <h2>二、回归用例明细（8 条，不计入上面 10 条）</h2>
+  <table class="cases">
+    <thead>
+      <tr><th style="width:34px">#</th><th>用例</th><th style="width:78px">结果</th><th>返回</th></tr>
+    </thead>
+    <tbody id="cases"></tbody>
+  </table>
+
+  <h2>三、两个算法文件的一致性</h2>
+  <div class="list" id="parity"></div>
+
+  <p class="foot">
+    断言跑的是 <code>js/recommend.classic.js</code>（由 <code>js/recommend.js</code> 机械生成的经典脚本镜像），
+    因为 ES Module 在 <code>file://</code> 下会被浏览器拦掉。
+    经本地服务器（<code>启动.bat</code> 或 <code>python -m http.server</code>）打开时，本页会改读真实的
+    <code>data/tracks.json</code>，并额外比对 <code>recommend.js</code> 与镜像的结果是否一致。
+  </p>
+</div>
+
+<script type="application/json" id="snapshot">[{"id":"t01","title":"舞娘","artist":"蔡依林","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/dancing-diva/1725229112?i=1725229117&uo=4","src":"audio/t01.mp3","duration":185,"bpm":null,"energy":0.9,"valence":0.88,"tags":["舞曲","明亮","雀跃"],"coverGradient":["#FA6D29","#F23A8F"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t01.mp3。"},{"id":"t02","title":"光年之外","artist":"邓紫棋","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/light-years-away-theme-from-movie-passengers/1190070714?i=1190070744&uo=4","src":"audio/t02.mp3","duration":236,"bpm":null,"energy":0.82,"valence":0.68,"tags":["高昂","律动","明亮"],"coverGradient":["#FA822F","#F34083"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t02.mp3。"},{"id":"t03","title":"大艺术家","artist":"蔡依林","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/the-great-artist/571600850?i=571600852&uo=4","src":"audio/t03.mp3","duration":198,"bpm":null,"energy":0.86,"valence":0.62,"tags":["舞曲","轻快","跳跃"],"coverGradient":["#FA9635","#F34678"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t03.mp3。"},{"id":"t04","title":"Shake It Off","artist":"Taylor Swift","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/shake-it-off/1440933512?i=1440933651&uo=4","src":"audio/t04.mp3","duration":219,"bpm":null,"energy":0.86,"valence":0.9,"tags":["明亮","雀跃","活力"],"coverGradient":["#FAA93B","#F44C6F"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t04.mp3。"},{"id":"t05","title":"I Just Might","artist":"Bruno Mars","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/i-just-might/1866732792?i=1866732800&uo=4","src":"audio/t05.mp3","duration":213,"bpm":null,"energy":0.74,"valence":0.84,"tags":["轻快","律动","松弛"],"coverGradient":["#FABB41","#F45166"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t05.mp3。"},{"id":"t06","title":"Man I Need","artist":"Olivia Dean","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/man-i-need/1817609404?i=1817609509&uo=4","src":"audio/t06.mp3","duration":184,"bpm":null,"energy":0.56,"valence":0.8,"tags":["舒展","轻快","暖意"],"coverGradient":["#FACC47","#F4575E"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t06.mp3。"},{"id":"t07","title":"突然好想你","artist":"五月天","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/%E7%AA%81%E7%84%B6%E5%A5%BD%E6%83%B3%E4%BD%A0/1081381033?i=1081381266&uo=4","src":"audio/t07.mp3","duration":266,"bpm":null,"energy":0.62,"valence":0.28,"tags":["低回","紧凑","追忆"],"coverGradient":["#5620C5","#E7237C"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t07.mp3。"},{"id":"t08","title":"可惜没如果","artist":"林俊杰","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/if-only/1788007687?i=1788007696&uo=4","src":"audio/t08.mp3","duration":298,"bpm":null,"energy":0.52,"valence":0.28,"tags":["内敛","低回","沉思"],"coverGradient":["#6621CB","#E72870"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t08.mp3。"},{"id":"t09","title":"bad guy","artist":"Billie Eilish","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/bad-guy/1450695723?i=1450695739&uo=4","src":"audio/t09.mp3","duration":194,"bpm":null,"energy":0.6,"valence":0.42,"tags":["冷峻","克制","律动"],"coverGradient":["#7722D0","#E82E64"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t09.mp3。"},{"id":"t10","title":"Numb","artist":"LINKIN PARK","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/numb/590423275?i=590423552&uo=4","src":"audio/t10.mp3","duration":188,"bpm":null,"energy":0.86,"valence":0.22,"tags":["推进","压迫","紧凑"],"coverGradient":["#8923D5","#E83359"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t10.mp3。"},{"id":"t11","title":"Rolling in the Deep","artist":"Adele","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/rolling-in-the-deep/1544491232?i=1544491233&uo=4","src":"audio/t11.mp3","duration":228,"bpm":null,"energy":0.72,"valence":0.35,"tags":["暗色","推进","冷峻"],"coverGradient":["#9C24DA","#E9394F"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t11.mp3。"},{"id":"t12","title":"Lose Yourself","artist":"Eminem","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/lose-yourself/1440903339?i=1440903439&uo=4","src":"audio/t12.mp3","duration":322,"bpm":null,"energy":0.9,"valence":0.45,"tags":["紧凑","推进","高昂"],"coverGradient":["#AE28DC","#EA3E45"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t12.mp3。"},{"id":"t13","title":"大鱼","artist":"周深","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/%E5%A4%A7%E9%AD%9A/1320755336?i=1320755350&uo=4","src":"audio/t13.mp3","duration":318,"bpm":null,"energy":0.12,"valence":0.7,"tags":["静谧","柔和","悬浮"],"coverGradient":["#4DE08B","#45C6E8"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t13.mp3。"},{"id":"t14","title":"暖暖","artist":"梁静茹","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/%E6%9A%96%E6%9A%96/1095245171?i=1095245179&uo=4","src":"audio/t14.mp3","duration":243,"bpm":null,"energy":0.32,"valence":0.86,"tags":["暖意","清新","轻快"],"coverGradient":["#52E19B","#4ABAE9"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t14.mp3。"},{"id":"t15","title":"知足","artist":"五月天","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/%E7%9F%A5%E8%B6%B3/1554431588?i=1554431591&uo=4","src":"audio/t15.mp3","duration":257,"bpm":null,"energy":0.22,"valence":0.78,"tags":["舒展","柔和","微光"],"coverGradient":["#58E1A9","#50B0E9"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t15.mp3。"},{"id":"t16","title":"Yellow","artist":"Coldplay","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/yellow/1122782080?i=1122782283&uo=4","src":"audio/t16.mp3","duration":269,"bpm":null,"energy":0.3,"valence":0.75,"tags":["舒展","微光","冥想"],"coverGradient":["#5DE2B7","#55A6EA"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t16.mp3。"},{"id":"t17","title":"Perfect","artist":"Ed Sheeran","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/perfect/1193701079?i=1193701400&uo=4","src":"audio/t17.mp3","duration":263,"bpm":null,"energy":0.18,"valence":0.86,"tags":["柔和","静谧","暖意"],"coverGradient":["#62E3C4","#5B9DEB"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t17.mp3。"},{"id":"t18","title":"So Easy (To Fall in Love)","artist":"Olivia Dean","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/so-easy-to-fall-in-love/1817609404?i=1817609507&uo=4","src":"audio/t18.mp3","duration":169,"bpm":null,"energy":0.42,"valence":0.85,"tags":["清新","轻快","松弛"],"coverGradient":["#67E4D0","#6094EB"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t18.mp3。"},{"id":"t19","title":"十年","artist":"陈奕迅","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/%E5%8D%81%E5%B9%B4/542922079?i=542922095&uo=4","src":"audio/t19.mp3","duration":205,"bpm":null,"energy":0.2,"valence":0.26,"tags":["低回","沉思","内敛"],"coverGradient":["#2E6084","#553E98"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t19.mp3。"},{"id":"t20","title":"消愁","artist":"毛不易","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/%E6%B6%88%E6%84%81/1718657000?i=1718657010&uo=4","src":"audio/t20.mp3","duration":261,"bpm":null,"energy":0.14,"valence":0.25,"tags":["内敛","低回","追忆"],"coverGradient":["#305C89","#60409C"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t20.mp3。"},{"id":"t21","title":"富士山下","artist":"陈奕迅","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/%E5%AF%8C%E5%A3%AB%E5%B1%B1%E4%B8%8B/1443345687?i=1443346107&uo=4","src":"audio/t21.mp3","duration":259,"bpm":null,"energy":0.22,"valence":0.28,"tags":["冷峻","夜色","沉思"],"coverGradient":["#32578D","#6A42A1"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t21.mp3。"},{"id":"t22","title":"Someone Like You","artist":"Adele","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/someone-like-you/1544491232?i=1544491998&uo=4","src":"audio/t22.mp3","duration":285,"bpm":null,"energy":0.16,"valence":0.2,"tags":["静谧","低回","阴郁"],"coverGradient":["#335292","#7543A5"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t22.mp3。"},{"id":"t23","title":"Let Her Go","artist":"Passenger","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/let-her-go/1623014082?i=1623014090&uo=4","src":"audio/t23.mp3","duration":253,"bpm":null,"energy":0.24,"valence":0.32,"tags":["空旷","沉思","微光"],"coverGradient":["#354C96","#8145A9"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t23.mp3。"},{"id":"t24","title":"吻别","artist":"张学友","license":"版权所有（需购买 DRM-free 数字单曲）","sourceUrl":"https://music.apple.com/us/album/%E5%90%BB%E5%88%A5/1443431909?i=1443431915&uo=4","src":"audio/t24.mp3","duration":302,"bpm":null,"energy":0.32,"valence":0.25,"tags":["追忆","内敛","夜色"],"coverGradient":["#36469B","#8C47AE"],"note":"主观标注坐标；BPM 待实测；官方页面见 sourceUrl；下载后存为 t24.mp3。"}]</script>
+<script src="./js/recommend.classic.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var API = globalThis.__EMOTION_RECOMMEND__;
+  var FIELDS = ['id', 'title', 'artist', 'license', 'sourceUrl', 'src', 'duration',
+    'bpm', 'energy', 'valence', 'tags', 'coverGradient', 'note'];
+  var PICK = 5;
+  var POINTS = [
+    { v: 0, e: 0, label: '左下 (0,0)' },
+    { v: 0, e: 1, label: '左上 (0,1)' },
+    { v: 1, e: 0, label: '右下 (1,0)' },
+    { v: 1, e: 1, label: '右上 (1,1)' },
+    { v: 0.5, e: 0.5, label: '中心 (0.5,0.5)' }
+  ];
+
+  function node(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+
+  function badge(ok, idleText) {
+    if (ok === null) return node('span', 'badge idle', idleText || '未运行');
+    return node('span', 'badge ' + (ok ? 'ok' : 'fail'), ok ? '通过' : '未通过');
+  }
+
+  function tag(point) {
+    return '(' + point.v + ',' + point.e + ')';
+  }
+
+  function loadTracks() {
+    return fetch('data/tracks.json', { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        return { data: data, origin: 'data/tracks.json（真实文件）', http: true };
+      })
+      .catch(function (err) {
+        var raw = document.getElementById('snapshot').textContent;
+        return {
+          data: JSON.parse(raw),
+          origin: '内嵌数据快照（file:// 双击模式）',
+          http: false,
+          note: String((err && err.message) || err)
+        };
+      });
+  }
+
+  function nearestPool(data, point, size) {
+    return data.map(function (track, index) {
+      return { id: track.id, d: API.weightedDistance(point, track), i: index };
+    }).sort(function (a, b) {
+      return a.d - b.d || a.i - b.i;
+    }).slice(0, size).map(function (item) {
+      return item.id;
+    });
+  }
+
+  // ---- 前 9 条：数据完整性 ----
+  function dataAssertions(data) {
+    var list = [];
+    function push(name, ok, detail) {
+      list.push({ name: name, ok: !!ok, detail: detail });
+    }
+
+    push('曲库共 24 首', data.length === 24, '实际 ' + data.length + ' 首');
+
+    var missing = [];
+    data.forEach(function (track) {
+      var lack = FIELDS.filter(function (field) { return !(field in track); });
+      if (lack.length) missing.push(track.id + ' 缺 ' + lack.join('/'));
+    });
+    push('每首的 13 个字段齐全', missing.length === 0,
+      missing.length ? missing.join('；') : '13 个字段在 24 首里全部存在');
+
+    var ids = data.map(function (track) { return track.id; });
+    var dup = ids.filter(function (id, index) { return ids.indexOf(id) !== index; });
+    var badId = ids.filter(function (id) { return !/^t\d{2}$/.test(id); });
+    push('id 唯一且形如 tNN', dup.length === 0 && badId.length === 0,
+      dup.length ? '重复：' + dup.join('、')
+        : (badId.length ? '格式异常：' + badId.join('、') : '24 个 id 互不重复'));
+
+    var outRange = [];
+    data.forEach(function (track) {
+      ['valence', 'energy'].forEach(function (key) {
+        var value = track[key];
+        if (typeof value !== 'number' || !isFinite(value) || value < 0 || value > 1) {
+          outRange.push(track.id + '.' + key + '=' + value);
+        }
+      });
+    });
+    push('valence / energy 都是 [0,1] 内的数字', outRange.length === 0,
+      outRange.length ? outRange.join('；') : '24 首 × 2 个坐标 = 48 个数值全部合法');
+
+    var badDuration = data.filter(function (track) {
+      return !(Number.isInteger(track.duration) && track.duration > 60 && track.duration < 900);
+    });
+    push('duration 为正整数秒（60–900）', badDuration.length === 0,
+      badDuration.length ? badDuration.map(function (t) { return t.id + ':' + t.duration; }).join('；')
+        : '24 首时长全部落在合理区间');
+
+    var badTags = data.filter(function (track) {
+      return !(Array.isArray(track.tags) && track.tags.length >= 3
+        && track.tags.every(function (tagText) { return typeof tagText === 'string' && tagText.length > 0; }));
+    });
+    push('tags 是 ≥3 个非空字符串', badTags.length === 0,
+      badTags.length ? badTags.map(function (t) { return t.id; }).join('、') : '每首至少 3 个标签');
+
+    var badGradient = data.filter(function (track) {
+      return !(Array.isArray(track.coverGradient) && track.coverGradient.length === 2
+        && track.coverGradient.every(function (color) {
+          return typeof color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(color);
+        }));
+    });
+    push('coverGradient 是两个合法色值', badGradient.length === 0,
+      badGradient.length ? badGradient.map(function (t) { return t.id; }).join('、') : '24 组渐变色全部合法');
+
+    var badSrc = data.filter(function (track) {
+      return track.src !== 'audio/' + track.id + '.mp3';
+    });
+    push('src 与 id 一一对应（audio/tNN.mp3）', badSrc.length === 0,
+      badSrc.length ? badSrc.map(function (t) { return t.id + '→' + t.src; }).join('；')
+        : '24 条音频路径都与 id 对应');
+
+    var counts = { '低落 v<.5,e<.5': 0, '焦躁 v<.5,e≥.5': 0, '安宁 v≥.5,e<.5': 0, '兴奋 v≥.5,e≥.5': 0 };
+    data.forEach(function (track) {
+      var left = track.valence < 0.5;
+      var low = track.energy < 0.5;
+      if (left && low) counts['低落 v<.5,e<.5'] += 1;
+      else if (left) counts['焦躁 v<.5,e≥.5'] += 1;
+      else if (low) counts['安宁 v≥.5,e<.5'] += 1;
+      else counts['兴奋 v≥.5,e≥.5'] += 1;
+    });
+    var thin = Object.keys(counts).filter(function (key) { return counts[key] < 4; });
+    push('四个象限各不少于 4 首', thin.length === 0,
+      Object.keys(counts).map(function (key) { return key + ' ' + counts[key] + ' 首'; }).join('；'));
+
+    return list;
+  }
+
+  // ---- 第 10 条：推荐逻辑 ----
+  function logicAssertion(data) {
+    var problems = [];
+    var perPoint = [];
+
+    POINTS.forEach(function (point) {
+      var result = API.recommend(point, data, PICK);
+      var ids = result.map(function (item) { return item.id; });
+      var pool = nearestPool(data, point, 12);
+      perPoint.push(tag(point) + ' → ' + ids.join(' '));
+
+      if (result.length !== PICK) problems.push(tag(point) + ' 返回 ' + result.length + ' 首');
+      if (new Set(ids).size !== ids.length) problems.push(tag(point) + ' 结果里有重复曲目');
+
+      result.forEach(function (item) {
+        if (item.match !== Math.round((1 - item.distance) * 100)) {
+          problems.push(tag(point) + ' ' + item.id + ' 的 match 与距离不自洽');
+        }
+        if (!(item.distance >= 0 && item.distance <= 1)) {
+          problems.push(tag(point) + ' ' + item.id + ' 的距离越界');
+        }
+        var tagsText = (Array.isArray(item.tags) ? item.tags : []).join('、');
+        var checked = tagsText ? item.reason.replace(tagsText, '') : item.reason;
+        if (API.FORBIDDEN_WORDS.some(function (word) { return checked.indexOf(word) >= 0; })) {
+          problems.push(tag(point) + ' ' + item.id + ' 的理由句命中禁词');
+        }
+        if ((item.reason.match(/\d+\.\d{2}/g) || []).length < 3) {
+          problems.push(tag(point) + ' ' + item.id + ' 的理由句数字不足 3 个');
+        }
+        if (pool.indexOf(item.id) < 0) {
+          problems.push(tag(point) + ' ' + item.id + ' 不在最近 12 首候选池内');
+        }
+      });
+    });
+
+    return {
+      name: '推荐逻辑：5 个坐标点 × 6 项检查全部满足',
+      ok: problems.length === 0,
+      detail: problems.length ? problems.join('；')
+        : '返回 5 首、id 不重复、match 与距离自洽、距离在 [0,1]、理由句 ≥3 个两位小数且无禁词、结果都在最近 12 首候选池内'
+    };
+  }
+
+  // ---- 回归明细 8 条 ----
+  function regression(data) {
+    var rows = [];
+    POINTS.forEach(function (point, index) {
+      var result = API.recommend(point, data, PICK);
+      var top = result.length ? result[0].match : 0;
+      var ok = result.length === PICK;
+      rows.push({
+        name: '四角与中心 · ' + point.label,
+        ok: ok,
+        detail: '返回 ' + result.length + ' 首，最高匹配 ' + top + '%',
+        returned: result.map(function (item) { return item.id + '/' + item.match + '%'; }).join(' ')
+      });
+    });
+
+    var zero = API.recommend({ v: 0.5, e: 0.5 }, data, 0);
+    rows.push({
+      name: '极值 · k = 0',
+      ok: zero.length === 0,
+      detail: '返回 ' + zero.length + ' 首',
+      returned: zero.length ? zero.map(function (i) { return i.id; }).join(' ') : '（空）'
+    });
+
+    var huge = API.recommend({ v: 0.5, e: 0.5 }, data, 100);
+    rows.push({
+      name: '极值 · k = 100（大于曲库）',
+      ok: huge.length === 12,
+      detail: '返回 ' + huge.length + ' 首（候选池上限 12）',
+      returned: huge.map(function (i) { return i.id; }).join(' ')
+    });
+
+    var a = API.recommend({ v: 0.83, e: 0.81 }, data, PICK).map(function (i) { return i.id; }).join(',');
+    var b = API.recommend({ v: 0.83, e: 0.81 }, data, PICK).map(function (i) { return i.id; }).join(',');
+    rows.push({
+      name: '同输入重复调用',
+      ok: a === b,
+      detail: a === b ? '两次结果顺序完全一致' : '两次结果不一致',
+      returned: a
+    });
+
+    return rows;
+  }
+
+  function parity(data) {
+    if (!window.fetch || location.protocol === 'file:') {
+      return Promise.resolve({ ok: null, detail: 'file:// 模式下 ES Module 不可用，本项跳过；用本地服务器打开即可运行。' });
+    }
+    return import('./js/recommend.js').then(function (mod) {
+      var points = POINTS.concat([{ v: 0.83, e: 0.81, label: '随机点 (0.83,0.81)' }]);
+      var diffs = [];
+      points.forEach(function (point) {
+        var a = mod.recommend(point, data, PICK);
+        var b = API.recommend(point, data, PICK);
+        var idsA = a.map(function (i) { return i.id; }).join(',');
+        var idsB = b.map(function (i) { return i.id; }).join(',');
+        if (idsA !== idsB) {
+          diffs.push('(' + point.v + ',' + point.e + ') 顺序不一致：' + idsA + ' vs ' + idsB);
+          return;
+        }
+        a.forEach(function (item, index) {
+          if (Math.abs(item.distance - b[index].distance) > 1e-12) {
+            diffs.push('(' + point.v + ',' + point.e + ') ' + item.id + ' 距离不一致');
+          }
+        });
+      });
+      return {
+        ok: diffs.length === 0,
+        detail: diffs.length ? diffs.join('；') : '5 个坐标点上，recommend.js 与 recommend.classic.js 的顺序与距离完全一致'
+      };
+    }).catch(function (err) {
+      return { ok: false, detail: '载入 recommend.js 失败：' + ((err && err.message) || err) };
+    });
+  }
+
+  function render(assertions, failed) {
+    var wrap = document.getElementById('assertions');
+    wrap.replaceChildren();
+    assertions.forEach(function (item, index) {
+      var row = node('div', 'row');
+      row.append(node('span', 'no', String(index + 1).padStart(2, '0')));
+      row.append(node('span', 'name', item.name));
+      row.append(badge(item.ok));
+      row.append(node('span', 'detail', item.detail));
+      wrap.append(row);
+    });
+
+    var summary = document.getElementById('summary');
+    summary.replaceChildren();
+    var passed = assertions.filter(function (item) { return item.ok; }).length;
+    summary.append(node('span', 'big ' + (passed === assertions.length ? 'ok' : 'bad'), passed + ' / ' + assertions.length));
+    summary.append(node('span', 'note', '通过'));
+
+    if (failed.length) {
+      var banner = document.getElementById('banner');
+      banner.replaceChildren();
+      var box = node('div', 'banner', '有 ' + failed.length + ' 条断言未通过：' + failed.map(function (item) { return item.name; }).join('；'));
+      banner.append(box);
+    }
+  }
+
+  function renderCases(rows) {
+    var body = document.getElementById('cases');
+    body.replaceChildren();
+    rows.forEach(function (row, index) {
+      var tr = document.createElement('tr');
+      tr.append(node('td', 'num', String(index + 1)));
+      tr.append(node('td', '', row.name));
+      var verdictCell = document.createElement('td');
+      verdictCell.append(badge(row.ok));
+      tr.append(verdictCell);
+      tr.append(node('td', '', row.detail + '　' + row.returned));
+      body.append(tr);
+    });
+  }
+
+  function renderParity(result) {
+    var wrap = document.getElementById('parity');
+    wrap.replaceChildren();
+    var row = node('div', 'row');
+    row.style.gridTemplateColumns = '34px 1fr 72px';
+    row.append(node('span', 'no', '—'));
+    row.append(node('span', 'name', 'recommend.js 与 recommend.classic.js 结果一致'));
+    row.append(badge(result.ok, '跳过'));
+    row.append(node('span', 'detail', result.detail));
+    wrap.append(row);
+  }
+
+  function showFatal(message) {
+    var env = document.getElementById('env');
+    env.replaceChildren();
+    env.append(node('b', '', '自检无法运行：'));
+    env.append(document.createTextNode(' ' + message));
+    env.style.color = '#b4442e';
+    env.style.borderColor = '#f0c9bd';
+    env.style.background = '#fdeee9';
+  }
+
+  function boot() {
+    var env = document.getElementById('env');
+    env.replaceChildren();
+    env.append(node('b', '', '运行环境：'));
+    env.append(document.createTextNode(' ' + (location.protocol === 'file:' ? 'file:// 双击模式' : location.protocol + '//' + location.host)));
+
+    if (!API || typeof API.recommend !== 'function') {
+      showFatal('js/recommend.classic.js 没有加载成功，请确认本文件与 js/ 目录在同一层。');
+      return;
+    }
+
+    loadTracks().then(function (loaded) {
+      env.append(document.createTextNode('　·　数据来源：' + loaded.origin));
+      if (loaded.note) env.append(document.createTextNode('　·　fetch 失败原因：' + loaded.note));
+
+      var assertions = dataAssertions(loaded.data).concat([logicAssertion(loaded.data)]);
+      var failed = assertions.filter(function (item) { return !item.ok; });
+      render(assertions, failed);
+      renderCases(regression(loaded.data));
+
+      var parityRow = document.getElementById('parity');
+      parityRow.replaceChildren(node('div', 'row', '正在比对 recommend.js…'));
+      parity(loaded.data).then(function (result) {
+        renderParity(result);
+      });
+    }).catch(function (err) {
+      showFatal('读取曲目数据失败：' + ((err && err.message) || err));
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
