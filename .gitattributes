@@ -1,0 +1,9 @@
+﻿* text=auto
+
+# Windows 批处理必须用 CRLF，否则 cmd 的 goto/标签会错行
+*.bat text eol=crlf
+
+# 二进制
+*.mp3 binary
+*.png binary
+*.jpg binary
