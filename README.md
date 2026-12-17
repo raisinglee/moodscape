@@ -1,5 +1,12 @@
 # 情绪声场
 
+## 在线演示
+
+**https://emotion-field.app.workbuddy.host/?sharecode=PFDTMQQ7MN&shareId=0dc78a592eb742318bf371c1f063fe3c**
+
+> 在线版由 AI 编程智能体 WorkBuddy 部署，带 24 首演示音频，手机 4G 可直接打开。
+> 本仓库只放代码、不放音频，所以本地克隆后需要自备音频（见文末“音频版权说明”）。
+
 ## 项目简介
 
 在二维情绪地图上点一个位置，看看这个心情该听什么。
